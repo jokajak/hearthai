@@ -7,8 +7,7 @@
 # LiteLLM's price/context map does NOT gate availability: the responses
 # transformation passes `model` straight through with no local validation,
 # so a model absent from the map still works and merely reports zero cost.
-# The map has no `chatgpt/` entries past gpt-5.4-pro and is not worth
-# consulting for this. To see what this route can actually reach, run
+# The map is not proof of subscription entitlement. To see what this route can actually reach, run
 # `/model` in the codex CLI — that list is authoritative.
 #
 # Every entry sets mode: responses because the backend is native to the
@@ -16,8 +15,53 @@
 # Open WebUI speaks. Capability flags are set explicitly because LiteLLM
 # carries no `chatgpt/`-prefixed metadata to infer them from.
 model_list:
-  # Most capable — complex, demanding work. Only model here that accepts
-  # reasoning_effort: max.
+  # Current general-purpose Codex subscription models (2026-12-06).
+  - model_name: gpt-6.2-astra
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-astra
+  - model_name: gpt-6.2-sol
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+  - model_name: gpt-6.1-terra
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6.1-terra
+  - model_name: gpt-6.1-sol
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6.1-sol
+  - model_name: gpt-6-luna
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+      supports_max_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6-luna
+  - model_name: gpt-6-sol
+    model_info:
+      mode: responses
+      supports_reasoning: true
+      supports_xhigh_reasoning_effort: true
+    litellm_params:
+      model: chatgpt/gpt-6-sol
+  # Legacy routes retained for existing keys and clients; availability varies.
+  # Previous Astra generation.
   - model_name: gpt-6-astra
     model_info:
       mode: responses
@@ -26,7 +70,7 @@ model_list:
       supports_max_reasoning_effort: true
     litellm_params:
       model: chatgpt/gpt-6-astra
-  # Reliable agentic workhorse — the everyday default.
+  # Legacy Sol; removed from most Codex pickers on 2026-12-02.
   - model_name: gpt-5.6-sol
     model_info:
       mode: responses
@@ -34,7 +78,7 @@ model_list:
       supports_xhigh_reasoning_effort: true
     litellm_params:
       model: chatgpt/gpt-5.6-sol
-  # Balanced agentic coding — tool-heavy and code-shaped work.
+  # Legacy Terra; removed from most Codex pickers on 2026-12-02.
   - model_name: gpt-5.6-terra
     model_info:
       mode: responses
@@ -51,7 +95,7 @@ model_list:
       supports_xhigh_reasoning_effort: true
     litellm_params:
       model: chatgpt/gpt-5.6-luna
-  # Previous generation, kept as a known-good fallback.
+  # Retired for subscription sign-in; retained temporarily for compatibility.
   - model_name: gpt-5.5
     model_info:
       mode: responses
@@ -59,7 +103,7 @@ model_list:
       supports_xhigh_reasoning_effort: true
     litellm_params:
       model: chatgpt/gpt-5.5
-  # Smallest and cheapest — simple, high-volume calls.
+  # Retired for subscription sign-in; retained temporarily for compatibility.
   - model_name: gpt-5.4-mini
     model_info:
       mode: responses

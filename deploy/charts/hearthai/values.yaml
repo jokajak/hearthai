@@ -152,6 +152,9 @@ localInference:
     - name: local-qwen
       ollamaModel: qwen3.6:35b-a3b
       contextWindow: 32768
+    - name: local-inkling
+      ollamaModel: inkling-2-mini
+      contextWindow: 32768
   # The gate: a stock Caddy reverse proxy that is the only place the upstream
   # address exists (as an environment value on its Deployment).
   gate:

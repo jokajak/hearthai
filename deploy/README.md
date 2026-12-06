@@ -108,18 +108,18 @@ Meridian address; an explicit full `litellm.config` override is never rewritten.
 
 The source of truth for this import is home-ops commit
 [`6221eb6`](https://github.com/jokajak/home-ops/tree/6221eb6daa67f51c1aa84e3d43fe91486db7a4ee/kubernetes/apps/ai/litellm/app).
-`files/litellm-config.yaml` preserves the source ConfigMap's `config.yaml` value
-byte-for-byte, including comments. A regression test checks its SHA-256; render tests allow only the bundled
-Meridian address substitution. No upstream model discovery, renaming, or upgrades were
-performed for this import.
+The bundled `files/litellm-config.yaml` now tracks the current Codex subscription
+catalogue; render tests verify explicit provider identifiers and Responses mode.
 
 - Proxy: `ghcr.io/berriai/litellm-database:v1.99.1`.
 - Database initializer: `ghcr.io/home-operations/postgres-init:18.6`.
 - Same amd64 placement, resources, startup/readiness/liveliness probes, arguments,
   `STORE_MODEL_IN_DB=True`, and `CHATGPT_TOKEN_DIR=/token`.
-- OpenAI routes: `gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`,
-  `gpt-5.5`, and `gpt-5.4-mini`, with their original `chatgpt/` provider identifiers,
-  Responses mode, and capability flags.
+- Current OpenAI routes: `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`,
+  `gpt-6.1-sol`, `gpt-6-luna`, `gpt-6-sol`, and `gpt-6-astra` via `chatgpt/`.
+  Older aliases remain for compatibility, but are not guaranteed callable; GPT-5.5
+  and GPT-5.4-mini are retired for subscription sign-in. See the [Codex model guide](https://learn.chatgpt.com/docs/models).
+  New routes require the corresponding subscription entitlement and virtual-key allowlist.
 - Same `drop_params: true`, two retries, 600-second timeout, database-backed model
   storage, and 300-second background health checks.
 - Claude entries remain unchanged: `claude-opus-5`, `claude-sonnet-5`, and
@@ -267,7 +267,7 @@ not claim the non-root/read-only-root hardening of the hearthmem image.
 ## Local lane
 
 Optional and off by default (`localInference.enabled`). When enabled, each entry of
-`localInference.models` (default `local-qwen`) becomes one LiteLLM model name served only by an
+`localInference.models` (defaults `local-qwen` and `local-inkling`) becomes one LiteLLM model name served only by an
 Ollama host on your network, through a small gate that the chart renders as
 `<release>-local`: a stock Caddy reverse proxy, no custom code. The gate is the only place the
 host address exists (`localInference.upstreamUrl`, set as an environment value on its Deployment;
@@ -359,3 +359,8 @@ Upstream configuration references:
 [SSO](https://docs.openwebui.com/features/authentication-access/auth/sso/).
 Environment names and bootstrap behavior were checked against the pinned
 [Open WebUI v0.11.3 source](https://github.com/open-webui/open-webui/tree/v0.11.3).
+
+For Inkling, run `ollama pull inkling-2-mini` on the local inference host. The
+`local-inkling` lane advertises 32768 input tokens initially, uses the same local
+gate, and does not fall back to cloud models. Add it to the intended virtual
+keys explicitly; existing local-qwen-only keys remain restricted.
