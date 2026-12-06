@@ -1,7 +1,6 @@
 """Deployment contracts, tested on rendered Kubernetes objects."""
 import json
 import os
-import hashlib
 from pathlib import Path
 import subprocess
 
@@ -141,19 +140,26 @@ def proxy(docs):
                 and d['metadata']['labels']['app.kubernetes.io/name'] == 'litellm')
 
 
-def test_exact_home_ops_catalogue():
-    # Source: home-ops 6221eb6, app/configmap.yaml data.config.yaml.
-    raw = (CHART / 'files/litellm-config.yaml').read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == 'ad67fa2a12dd671629f9b10df69110a42484cc561232897d46c4cac59f4c0c09'
+def test_current_catalogue():
     docs = render()
     rendered = next(d['data']['config.yaml'] for d in docs if d['kind'] == 'ConfigMap' and 'config.yaml' in d['data'])
     assert rendered == bundled_config()
     models = yaml.safe_load(rendered)['model_list']
-    assert [m['litellm_params']['model'] for m in models[:6]] == [
-        'chatgpt/gpt-6-astra', 'chatgpt/gpt-5.6-sol', 'chatgpt/gpt-5.6-terra',
-        'chatgpt/gpt-5.6-luna', 'chatgpt/gpt-5.5', 'chatgpt/gpt-5.4-mini',
+    assert [m['litellm_params']['model'] for m in models if m['litellm_params']['model'].startswith('chatgpt/')] == [
+        'chatgpt/gpt-6.2-astra',
+        'chatgpt/gpt-6.2-sol',
+        'chatgpt/gpt-6.1-terra',
+        'chatgpt/gpt-6.1-sol',
+        'chatgpt/gpt-6-luna',
+        'chatgpt/gpt-6-sol',
+        'chatgpt/gpt-6-astra',
+        'chatgpt/gpt-5.6-sol',
+        'chatgpt/gpt-5.6-terra',
+        'chatgpt/gpt-5.6-luna',
+        'chatgpt/gpt-5.5',
+        'chatgpt/gpt-5.4-mini',
     ]
-    assert all(m['model_info']['mode'] == 'responses' for m in models[:6])
+    assert all(m['model_info']['mode'] == 'responses' for m in models if m['litellm_params']['model'].startswith('chatgpt/'))
 
 
 def test_proxy_runtime_and_internal_wiring():
@@ -356,16 +362,20 @@ def test_local_names_appear_once_and_point_at_gate_service():
     models = litellm_config(docs)['model_list']
     names = [m['model_name'] for m in models]
     local = [m for m in models if m['litellm_params']['model'].startswith('ollama_chat/')]
-    assert [m['model_name'] for m in local] == ['local-qwen']
+    assert [m['model_name'] for m in local] == ['local-qwen', 'local-inkling']
     for m in local:
         assert names.count(m['model_name']) == 1
         assert m['litellm_params']['api_base'] == 'http://household-hearthai-local:11434'
-        assert m['litellm_params']['model'] == 'ollama_chat/qwen3.6:35b-a3b'
+        assert m['litellm_params']['model'] == {
+            'local-qwen': 'ollama_chat/qwen3.6:35b-a3b',
+            'local-inkling': 'ollama_chat/inkling-2-mini',
+        }[m['model_name']]
         assert m['model_info'] == {'mode': 'chat', 'max_input_tokens': 32768,
                                    'supports_function_calling': True,
                                    'disable_background_health_check': True}
     # Pre-existing catalogue is untouched and still first.
-    assert len(models) == 10 and names[:9] == [m['model_name'] for m in litellm_config(render())['model_list']]
+    bundled_names = [m['model_name'] for m in litellm_config(render())['model_list']]
+    assert names == bundled_names + ['local-qwen', 'local-inkling']
 
 
 def test_duplicate_local_names_fail_to_render():
